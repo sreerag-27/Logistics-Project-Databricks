@@ -347,6 +347,9 @@ select distinct len(license_number) from logistics_project.silver.drivers;
 
 select license_number from logistics_project.silver.drivers;
 
+select * from logistics_project.silver.drivers;
+
+
 -- Masking query
 select 
     license_number,
@@ -354,12 +357,14 @@ select
 from logistics_project.silver.drivers;
 
 -- Dynamic masking
-select 
-    license_number,
-    case when len(license_number) = 11 then concat(left(license_number,2),"XXXX", right(license_number,5)) 
-        when len(license_number) = 12 then concat(left(license_number,2),"XXXXX", right(license_number,5))
-        end as drivers_license_masked 
-from logistics_project.silver.drivers;
+create table logistics_project.gold.sql_masked_license_number using delta as 
+    select 
+        concat(first_name, " ", last_name) as full_name,
+        license_number, 
+        case when len(license_number) = 11 then concat(left(license_number,2),"XXXX", right(license_number,5)) 
+            when len(license_number) = 12 then concat(left(license_number,2),"XXXXX", right(license_number,5))
+            end as drivers_license_masked 
+    from logistics_project.silver.drivers;
 
 
 select right(license_number,4), count(license_number) as cnt
