@@ -373,3 +373,35 @@ group by right(license_number,4)
 order by cnt desc;
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Min date and MAX date from all date columns in the tables
+
+select * from logistics_project.information_schema.columns
+where table_schema = 'silver' and (data_type = "DATE" or  data_type = "TIMESTAMP") ;
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Power BI cross checking
+
+select * from logistics_project.silver.routes;
+
+select route_id, sum(typical_transit_days) from  logistics_project.silver.routes
+ group by route_id order by sum(typical_transit_days) desc;
+
+select driver_id , sum(actual_distance_miles)as sum_dist from logistics_project.silver.trips
+where driver_id is not null
+group by driver_id
+order by sum_dist desc;
+
+select tr.make, count(tp.trip_id) from logistics_project.silver.trips tp
+left join logistics_project.silver.trucks tr
+on tp.truck_id = tr.truck_id
+group by tr.make
+order by count(tp.trip_id)  desc;
+
+
+select l.booking_type,count(c.customer_id) from logistics_project.silver.loads l
+left join logistics_project.silver.customers c
+on l.customer_id = c.customer_id
+group by l.booking_type
